@@ -5,7 +5,7 @@ The simplified calculation script for Old-Growth Index adjusted for the EU Guide
 
 This repository contains the R scripts used to calculate the Old-Growth Indicator (OGI adjusted) in:
 
-> Smith Metok et al. (2026). *[Full citation to be added on publication]*. [Journal name]. [DOI link]
+> Smith Metok et al. (2026). *Tools for implementing EU old-growth indicators for conservation of European beech (Fagus sylvatica L.) forests: benchmark ranges and a customized assessment index*. Biological Conservation. 10.1016/j.biocon.2026.112216
 
 The OGI adjusted method is based on Meyer et al. (2021, *Ecological Indicators* 125:107575) and compares bootstrapped forest structural measurements against a reference range derived from primary beech forests across Europe.
 
@@ -83,5 +83,5 @@ Each variable receives equal weight within its group; each group receives equal 
 
 If you use these scripts or the reference ranges in your work, please cite the paper:
 
-> Smith Metok et al. *[Full citation to be added on publication]*
+> Smith Metok et al. (2026). *Tools for implementing EU old-growth indicators for conservation of European beech (Fagus sylvatica L.) forests: benchmark ranges and a customized assessment index*. Biological Conservation. 10.1016/j.biocon.2026.112216
 
