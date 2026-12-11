@@ -78,8 +78,8 @@ suppressPackageStartupMessages({
 # 0. CONFIGURATION -- edit these settings
 # =============================================================================
 
-path_og_reference <- "script/og_reference_ranges.csv"
-path_plot_data    <- "script/example_plot_data.csv"   # replace with your data
+path_og_reference <- "og_reference_ranges.csv"
+path_plot_data    <- "example_plot_data.csv"   # replace with your data
 output_dir        <- "output"
 
 nlauf <- 1000   # bootstrap iterations (the paper describes 1000)
