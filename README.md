@@ -1,87 +1,69 @@
-# OGIad
-The simplified calculation script for Old-Growth Index adjusted for the EU Guideline criteria
+# OGIad: Adjusted Old-Growth Indicator for European beech forests
 
-# Old-Growth Indicator (OGI adjusted) — R Code Repository
+R script and reference ranges for calculating the **Adjusted Old-Growth Indicator (OGIad)**, a customized assessment index based on the EU old-growth indicators and on Meyer et al. (2021).
 
-This repository contains the R scripts used to calculate the Old-Growth Indicator (OGI adjusted) in:
+**Citation:** Smith Metok et al. (2027). Tools for implementing EU old-growth indicators for conservation of European beech (*Fagus sylvatica* L.) forests: benchmark ranges and a customized assessment index. *Biological Conservation* 326, 112216. <https://doi.org/10.1016/j.biocon.2026.112216>
 
-> Smith Metok et al. (2026). *Tools for implementing EU old-growth indicators for conservation of European beech (Fagus sylvatica L.) forests: benchmark ranges and a customized assessment index*. Biological Conservation. 10.1016/j.biocon.2026.112216
+## What is in this repository
 
-The OGI adjusted method is based on Meyer et al. (2021, *Ecological Indicators* 125:107575) and compares bootstrapped forest structural measurements against a reference range derived from primary beech forests across Europe.
+| File | Purpose |
+|------------------------------------|------------------------------------|
+| `OGIad_calculation.R` | Calculates the OGIad for your forest strata |
+| `og_reference_ranges.csv` | Reference ranges (5th-95th percentile) from ten primary beech forest sites, by productivity class (Table 2 of the paper) |
+| `example_plot_data_SYNTHETIC.csv` | **Synthetic** example input (invented numbers, for testing the script only) |
 
----
+## Quick start
 
-## Repository Contents
+1.  Install R (\>= 4.1) and the tidyverse packages: `install.packages(c("dplyr", "tidyr", "purrr", "stringr", "readr", "tibble"))` (`stringr` \>= 1.5.0).
+2.  Put the three files in one folder and set it as the working directory.
+3.  Run `OGIad_calculation.R`. It reads the synthetic example by default and writes results to `output/`.
+4.  To use your own data, set `path_plot_data` in section 0 of the script.
 
-| File | Description |
-|------|-------------|
-| `og_reference_ranges.csv` | Pre-computed OG reference ranges (5th–95th percentile) by variable and productivity class, derived from the UNESCO WH primary beech forests. Used as input to the public-use script. |
+## Input data
 
----
+One CSV row per plot, with these columns:
 
-## Quick Start — Applying the OGI to Your Own Data
+| Column | Description |
+|------------------------------------|------------------------------------|
+| `plot_id` | Unique plot identifier |
+| `site_id` | Site identifier |
+| `stratum` | Stratum label; plots with the same label are assessed together |
+| `prod` | Productivity class: `high`, `medi` or `lowe` (one class per stratum) |
+| `ha` | Plot area (ha) |
+| `pnaut` | V1 Share of native tree species (%) |
+| `vha_tg` | V2 Coarse woody debris volume (m3/ha) |
+| `vha_ls` | V3 Volume of living trees (m3/ha) |
+| `nha_gtree` | V4 Very large trees per ha (DBH \>= 80 / 70 / 60 cm for high / medium / low productivity) |
+| `vwep` | V5 Development-stage variable (see Table 1 of the paper) |
+| `diqr` | V6 Interquartile range of DBH of living trees (cm) |
+| `nha_hoe` | V7 Trees with woodpecker cavities and/or rot holes per ha |
+| `nha_pilz` | V8 Trees with perennial polypore fungi per ha |
+| `sukdn` | V9 Mean successional status of the living stand (1 pioneer, 2 intermediate, 3 climax) |
 
-If you want to calculate the OGI adjusted for your own forest plots, you only need two files:
+The script does not derive these variables from raw inventory data; you supply them at plot level. Definitions and thresholds are in Section 2 and Table 1 of the paper.
 
-- `OGI_calculation_Smith_Metok_et_al_2026_github.R`
-- `og_reference_ranges.csv`
+## How the script works
 
-**Steps:**
+1.  **Bootstrap.** Plots of each stratum are resampled with replacement (1000 iterations, seed 42), area-weighted means are calculated, and the 5th-95th percentile gives the stratum's comparison range. Strata need at least 10 plots and 0.5 ha in total.
+2.  **Comparison.** Each comparison range is scored (0-1) against the reference range of the same productivity class. Scores combine the share of the reference range covered and the share of the comparison range lying inside it. Variables above the reference range score 1 where more is ecologically positive (DBH IQR, habitat trees, deadwood, living volume, very large trees); successional status scores 1 from a lower bound of 2.75.
+3.  **Weighting.** The nine variable scores are weighted by the six EU indicator groups (native species, deadwood and indicator species 1/6 each; the other six variables 1/12 each) into one OGIad value per stratum, in column `mogiw`.
 
-1. Install the required R packages (see below).
-2. Prepare your plot data as a CSV file following the format described in the header of the script. The key columns are `plot_id`, `site_id`, `stratum`, `prod`, `ha`, `npfl_stratum`, `hapfl_stratum`, and the nine OGI variable columns.
-3. Open the script and edit the paths and settings in the **CONFIGURATION** section at the top (file paths, number of bootstrap iterations).
-4. Run the script. Results are written to an `output/` folder.
+## Output
 
-The script includes input validation, informative warnings, and notes explaining each step. See the **NOTES FOR USERS** section at the bottom of the script for guidance on stratum design, productivity classes, and small datasets.
+- `output/ogi_results_summary.csv`: one row per stratum. `mogiw` is the OGIad; `mogi` is the unweighted mean.
+- `output/ogi_results_by_variable.csv`: per-variable scores (`ogi`, with components `ogii` and `ogia`), the comparison range (`lower`, `upper`), the reference range (`minog`, `maxog`) and the overlap case (`fall`).
 
-> **Note on the reference range:** The `og_reference_ranges.csv` provided here was derived from primary beech forests (Havesova, Kyjov, Stuzica, Life Prognoses primary plots, and other data sources; see Vanhellemont 2025). If your forests differ substantially in species composition or biogeographic region, consider whether this reference is appropriate for your application — see the manuscript discussion.
+## Notes
 
----
+- Reference ranges exist for **high and medium** productivity only. Strata of the low class receive `NA`.
+- `og_reference_ranges.csv` also lists variables that are not part of the OGIad; the script ignores them. Table 2 in the paper shows the same values rounded.
+- The bootstrap is random but seeded, so results are reproducible. Other seeds or iteration numbers change results slightly.
+- Primary-forest plots that contributed to the reference are not independent of it (see the Discussion of the paper).
 
-## Full Pipeline — Replicating the Analysis in Smith Metok et al.
+## Data availability
 
-The full pipeline (Steps 1–6) replicates the complete analysis from raw inventory data through to the final OGI scores and figures reported in the paper. Steps 1–3 translate the original SAS workflow into R and prepare the data; Steps 4–6 perform the OGI calculation itself and is what is included in the provided script.
+Field plot data: Zenodo, <https://zenodo.org/records/14718750>. Plot-level summary data: Zenodo, <https://zenodo.org/records/15222927>. Access conditions are stated on the record pages. The full workflow that derives the plot-level variables from raw inventory data depends on restricted raw data and is not included here.
 
-### Data Availability
+## License
 
-The raw input data (Winat inventory data and Life Prognoses plot data) currently embargoed until 2030 https://zenodo.org/records/15222927.
-
----
-
-## Required R Packages
-
-```r
-install.packages(c("tidyverse", "FSA", "writexl", "patchwork", "scales"))
-```
-
-The scripts were developed and tested under **R version 4.5.2**. The public-use script (`OGI_calculation_Smith_Metok_et_al_2026_github.R`) requires only `tidyverse`.
-
----
-
-## OGI Variables
-
-The nine OGI variables used in this analysis, their units, and their thematic groups are:
-
-| Variable | Description | Unit | Group |
-|----------|-------------|------|-------|
-| `vha_ls` | Volume of living trees (dbh ≥ 10 cm) | m³/ha | Old or large trees |
-| `nha_gtree` | Very large trees per ha (dbh ≥ 60–80 cm depending on productivity) | n/ha | Old or large trees |
-| `vha_tg` | Total coarse woody debris volume | m³/ha | Deadwood |
-| `nha_hoe` | Trees with cavities per ha | n/ha | Habitat trees |
-| `nha_pilz` | Trees with perennial polypore fungi per ha | n/ha | Habitat trees |
-| `diqr` | Interquartile range of stem diameter | cm | Structural complexity |
-| `vwep` | Number of forest development stages present | count | Structural complexity |
-| `sukdn` | Successional status (weighted: climax = 3, intermediate = 2, pioneer = 1) | index | Indicator species |
-| `pnaut` | Proportion of native tree species | % | Native species |
-
-Each variable receives equal weight within its group; each group receives equal weight (1/6) in the final aggregated OGI score. See the manuscript and Meyer et al. (2021) for full methodological details.
-
----
-
-## Citation
-
-If you use these scripts or the reference ranges in your work, please cite the paper:
-
-> Smith Metok et al. (2026). *Tools for implementing EU old-growth indicators for conservation of European beech (Fagus sylvatica L.) forests: benchmark ranges and a customized assessment index*. Biological Conservation. 10.1016/j.biocon.2026.112216
-
+(Add a license here, e.g. MIT for code.)
