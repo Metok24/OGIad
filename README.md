@@ -64,6 +64,3 @@ The script does not derive these variables from raw inventory data; you supply t
 
 Field plot data: Zenodo, <https://zenodo.org/records/14718750>. Plot-level summary data: Zenodo, <https://zenodo.org/records/15222927>. Access conditions are stated on the record pages. The full workflow that derives the plot-level variables from raw inventory data depends on restricted raw data and is not included here.
 
-## License
-
-(Add a license here, e.g. MIT for code.)
