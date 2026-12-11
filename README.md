@@ -10,7 +10,7 @@ R script and reference ranges for calculating the **Adjusted Old-Growth Indicato
 |------------------------------------|------------------------------------|
 | `OGIad_calculation.R` | Calculates the OGIad for your forest strata |
 | `og_reference_ranges.csv` | Reference ranges (5th-95th percentile) from ten primary beech forest sites, by productivity class (Table 2 of the paper) |
-| `example_plot_data_SYNTHETIC.csv` | **Synthetic** example input (invented numbers, for testing the script only) |
+| `example_plot_data.csv` | **Synthetic** example input (invented numbers, for testing the script only) |
 
 ## Quick start
 
